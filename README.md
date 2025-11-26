@@ -29,6 +29,12 @@ simplify building, deploying, and orchestrating agent workflows, from simple
 tasks to complex systems. While optimized for Gemini, ADK is model-agnostic,
 deployment-agnostic, and compatible with other frameworks.
 
+> **Fork note (hackathon patch)**  
+> This repository is a fork of `google/adk-python` with an experimental fix to
+> preserve Gemini 3 Pro `thoughtSignature` values across function-call replays.  
+> The goal is to upstream this change; until then, you can install this fork via:  
+> `pip install git+https://github.com/ndurner/adk-python.git@fix/thought-signature-preservation`
+
 ---
 
 ## 🔥 What's new
