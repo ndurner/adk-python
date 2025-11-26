@@ -929,6 +929,7 @@ class BaseLlmFlow(ABC):
       function_calls = model_response_event.get_function_calls()
       if function_calls:
         functions.populate_client_function_call_id(model_response_event)
+        functions.store_function_call_signatures(model_response_event)
         model_response_event.long_running_tool_ids = (
             functions.get_long_running_function_calls(
                 function_calls, llm_request.tools_dict

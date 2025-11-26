@@ -94,6 +94,9 @@ class EventActions(BaseModel):
   """A dict of tool confirmation requested by this event, keyed by
   function call id."""
 
+  function_call_signatures: dict[str, str] = Field(default_factory=dict)
+  """Thought signatures (base64-encoded) keyed by function call id."""
+
   compaction: Optional[EventCompaction] = None
   """The compaction of the events."""
 

@@ -29,6 +29,7 @@ from typing import TYPE_CHECKING
 import uuid
 
 from google.genai import types
+import base64
 
 from ...agents.active_streaming_tool import ActiveStreamingTool
 from ...agents.invocation_context import InvocationContext
@@ -63,6 +64,26 @@ def populate_client_function_call_id(model_response_event: Event) -> None:
   for function_call in model_response_event.get_function_calls():
     if not function_call.id:
       function_call.id = generate_client_function_call_id()
+
+
+def store_function_call_signatures(event: Event) -> None:
+  """Caches thought signatures for function calls in the event actions."""
+  if not event.content or not event.content.parts:
+    return
+  for part in event.content.parts:
+    if (
+        part.function_call
+        and part.function_call.id
+        and part.thought_signature
+    ):
+      signature = part.thought_signature
+      if isinstance(signature, bytes):
+        encoded = base64.b64encode(signature).decode('ascii')
+      else:
+        encoded = signature
+      event.actions.function_call_signatures[
+          part.function_call.id
+      ] = encoded
 
 
 def remove_client_function_call_id(content: Optional[types.Content]) -> None:

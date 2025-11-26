@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import copy
 import logging
+import base64
 from typing import AsyncGenerator
 from typing import Optional
 
@@ -443,6 +444,7 @@ def _get_contents(
   for event in result_events:
     content = copy.deepcopy(event.content)
     if content:
+      _restore_function_call_signatures(event, content)
       remove_client_function_call_id(content)
       contents.append(content)
   return contents
@@ -632,6 +634,26 @@ def _is_event_belongs_to_branch(
   return invocation_branch == event.branch or invocation_branch.startswith(
       f'{event.branch}.'
   )
+
+
+def _restore_function_call_signatures(
+    event: Event, content: types.Content
+) -> None:
+  """Re-applies cached thought signatures to function call parts."""
+  if not content.parts or not event.actions.function_call_signatures:
+    return
+  for part in content.parts:
+    if (
+        part.function_call
+        and part.function_call.id
+        and not part.thought_signature
+        and part.function_call.id in event.actions.function_call_signatures
+    ):
+      encoded = event.actions.function_call_signatures[part.function_call.id]
+      try:
+        part.thought_signature = base64.b64decode(encoded)
+      except Exception:
+        part.thought_signature = encoded
 
 
 def _is_function_call_event(event: Event, function_name: str) -> bool:
